@@ -23,8 +23,13 @@ resource "aws_lambda_function" "copy_lambda" {
   handler          = "index.handler"
   runtime          = "python3.9"
   source_code_hash = data.archive_file.lambda_zip.output_base64sha256
-
   timeout          = 10
+
+  environment {
+    variables = {
+      SQS_QUEUE_URL = aws_sqs_queue.success_queue.id
+    }
+  }
 }
 
 resource "aws_lambda_permission" "allow_s3" {

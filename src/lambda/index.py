@@ -1,6 +1,7 @@
 import boto3
 import json
 import urllib.parse
+import os 
 
 s3_client = boto3.client('s3', endpoint_url='http://localhost.localstack.cloud:4566', region_name='us-east-1')
 sqs_client = boto3.client('sqs', endpoint_url='http://localhost.localstack.cloud:4566', region_name='us-east-1')
@@ -17,7 +18,7 @@ def handler(event, context):
             s3_client.copy_object(CopySource=copy_source, Bucket=target_bucket, Key=key)
             print(f"[SUCCESS] Copied {key} from {source_bucket} to {target_bucket}")
 
-            queue_url = "http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/success-metadata-queue"
+            queue_url = os.environ.get('SQS_QUEUE_URL')
             
             message_payload = {
                 "event": "FILE_COPIED_AUTOMATICALLY",
